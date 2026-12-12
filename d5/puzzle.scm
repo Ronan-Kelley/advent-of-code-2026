@@ -21,6 +21,7 @@
 (define (char->number chr)
   (- (char->integer chr) 48))
 
+; convert a string representing buttons into tokens
 ; I.E. "[9][oct][1->9]" -> (('append 9) ('oct) ('convert 1 9))
 (define (buttons-tokenize buttons)
   (let ((char-lists (map
@@ -57,8 +58,9 @@
             '()))))
     (loop (car char-lists) (cdr char-lists))))
 
-(buttons-tokenize "[9][*9][/9][1->2][oct][bksp]")
+; (buttons-tokenize "[9][*9][/9][1->2][oct][bksp]")
 
+; interpret a string of buttons and return the final value
 (define (buttons-interpret str)
   (let ((tokens (buttons-tokenize str))
         (val 0))
@@ -92,12 +94,6 @@
           (loop (car incoming-tokens) (cdr incoming-tokens)))))
     (loop (car tokens) (cdr tokens))
     val))
-
-(buttons-interpret "[9]") ; 9
-(buttons-interpret "[9][*9]") ; 81
-(buttons-interpret "[9][*9][/9]") ; 9
-(buttons-interpret "[9][bksp]") ; 0
-(buttons-interpret "[9][oct]") ; 11
 
 (process-file
   "button-presses.txt"
