@@ -121,9 +121,14 @@
              all-possible-numbers)
            )
           ; handle the one double-digit button
-          ; ((eq? cur-op 'convert)
-          ; TODO FINISH THIS
-          ;  ())
+          ((eq? cur-op 'convert)
+           (for-each
+             (lambda (x)
+               (list-set!
+                 all-permutations
+                 all-permutations-idx
+                 (append! base (list-ref all-permutations all-permutations-idx) (list (list (list cur-op x (car possible-numbers)))))))
+             all-possible-numbers))
           ; handle the two no-digit buttons
           ((or
              (eq? cur-op 'bksp)
@@ -134,7 +139,15 @@
              (append! base (list-ref all-permutations all-permutations-idx) (list (list (list cur-op))))))
           ) ; cond
         (when (not (nil? (cdr possible-ops)))
-          (generate base (cdr possible-ops) possible-numbers))
+          (if (eq? cur-op 'convert)
+            ; we are converting
+            (if (nil? (cdr possible-numbers))
+              ; we are out of possible numbers; recurse as normal
+              (generate base (cdr possible-ops) possible-numbers)
+              ; we are not out of possible numbers; recurse on the same op with less possible numbers
+              (generate base possible-ops (cdr possible-numbers)))
+            ; we are not converting
+            (generate base (cdr possible-ops) possible-numbers)))
         )) ; (generate)'s defs, (generate)
     (generate '() all-possible-ops all-possible-numbers)
     ; generate second layer
@@ -162,7 +175,7 @@
     all-permutations
     ))
 
-(format #t "~a\n" (list-ref (generate-permutations) 0))
+; (format #t "~a\n" (generate-permutations))
 
 ; (process-file
 ;   "button-presses.txt"
@@ -192,22 +205,21 @@
 
 (test-inp)
 
-; (define (part-1)
-;   (let ((my-hash (make-hash-table))
-;         (total 0))
-;     (for-each
-;       (lambda (x)
-;         (for-each
-;           (lambda (y) (hash-set! my-hash (buttons-interpret y) 1))
-;           x))
-;       (generate-permutations))
-;     (hash-for-each-handle
-;       (lambda (handle)
-;         (begin
-;           (set! total (+ total (car handle)))
-;           (format #t "adding ~a to total\n" (car handle))))
-;       my-hash)
-;     (format #t "part 1: ~a\n" total)
-;     ))
-; (part-1)
-;
+(define (part-1)
+  (let ((my-hash (make-hash-table))
+        (total 0))
+    (for-each
+      (lambda (x)
+        (for-each
+          (lambda (y) (hash-set! my-hash (buttons-interpret y) 1))
+          x))
+      (generate-permutations))
+    (hash-for-each-handle
+      (lambda (handle)
+        (begin
+          (set! total (+ total (car handle)))
+          (format #t "adding ~a to total\n" (car handle))))
+      my-hash)
+    (format #t "part 1: ~a\n" total)
+    ))
+(part-1)
